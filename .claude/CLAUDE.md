@@ -57,19 +57,14 @@ kolumnę „Stan” w `docs/roadmap.md`.
   commit i push tylko na prośbę właściciela.
 
 Zasady:
+- **reguły wspólne rodziny go*go** są w globalnym `~/.claude/CLAUDE.md` (sekcja „Układ repozytoriów go*go”
+  oraz sekcje o atrybucji commitów, tagach, języku kodu, porównaniach i fuzzingu) i nie są tu powtarzane; ten
+  plik podaje tylko to, co własne dla projektu, oraz odstępstwa, które mają pierwszeństwo;
 - **czysty rodowód** (`docs/provenance.md`): opisy języków piszemy ze specyfikacji tych języków. Nie czytaj,
   nie kopiuj i nie przenoś kodu ani definicji języków z innych narzędzi do kolorowania (highlight, chroma,
   pygments, highlight.js, Prism, rouge, gramatyki TextMate i tree-sitter);
 - **zero zależności** w module głównym;
 - **agnostyczność**: żadnego importu `gomdgo`; przykład połączenia jest w `README.md` i w testach przykładowych
   wolno go pokazać tylko jako tekst;
-- nazwy plików, pakietów i identyfikatorów po angielsku; komentarze wewnętrzne i dokumentacja po polsku;
-  `README.md` i komentarze dokumentacyjne publicznego API po angielsku (pokazuje je pkg.go.dev);
-  komunikaty błędów po angielsku;
-- każda decyzja = plik w `docs/adr/`; pytania bez decyzji w `docs/adr/open-questions.md`;
-- liczby są datowane i podpisane sposobem pomiaru; porównania z odniesieniem podajemy jako przewagę
-  `gohighlightgo` w procentach, `(odniesienie − gohighlightgo) / odniesienie × 100%`; wartość ujemną też zapisujemy;
-- licencja: Apache 2.0;
-- opisy commitów po angielsku; przed commitem muszą przechodzić `go vet ./...` i `go test ./...`;
-- opis commita kończy się jedną linią `Made with the help of Claude Code` (po pustym wierszu); nie dopisuj
-  `Co-Authored-By` ani `Claude-Session` (decyzja właściciela z 2026-11-24, przyjęta w `gomdgo`).
+- porównania z odniesieniem podajemy jako przewagę `gohighlightgo` w procentach,
+  `(odniesienie − gohighlightgo) / odniesienie × 100%`; wartość ujemną też zapisujemy.
