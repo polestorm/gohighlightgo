@@ -20,7 +20,7 @@ Rules for the files:
 
 ## Repeating the measurements
 
-Requirements: Go 1.25 or newer. For highlight, [QLMarkdown](https://github.com/sbarex/QLMarkdown) 1.5.7, which
+Requirements: Go 1.26 or newer. For highlight, [QLMarkdown](https://github.com/sbarex/QLMarkdown) 1.5.7, which
 bundles highlight 4.21, installed in `/Applications` (macOS only). Without it, the highlight columns stay empty.
 
 ```sh

@@ -2,7 +2,7 @@
 
 [← README](../README.md)
 
-Requires Go 1.22 or newer. The API may still change before version 1.0.
+Requires Go 1.26 or newer (releases v0.1.0–v0.1.2: Go 1.22). The API may still change before version 1.0.
 
 ```go
 out, ok := highlight.HTML("python", src)  // fragment: escaped code with <span class="hl-…">

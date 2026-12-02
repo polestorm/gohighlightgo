@@ -51,7 +51,7 @@ kolumnę „Stan” w `docs/roadmap.md`.
   `go.mod`; biblioteka to pakiet `highlight` w `highlight/` (import `github.com/polestorm/gohighlightgo/highlight`),
   polecenie (etap 4, ADR 0005) w `cmd/gohighlightgo`;
   ten plik leży w `.claude/`;
-- `go.mod` wymaga Go 1.22 i nie ma sekcji `require`; narzędzia z zależnościami (porównanie z odniesieniem)
+- `go.mod` wymaga Go 1.26 (ADR 0010) i nie ma sekcji `require`; narzędzia z zależnościami (porównanie z odniesieniem)
   żyją w osobnych modułach w `tools/`;
 - repozytorium `github.com/polestorm/gohighlightgo` (prywatne); moduły `github.com/polestorm/*` są w `GOPRIVATE`;
   commit i push tylko na prośbę właściciela.

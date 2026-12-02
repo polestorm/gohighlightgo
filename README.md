@@ -10,6 +10,8 @@ import "github.com/polestorm/gohighlightgo/highlight"
 out, ok := highlight.HTML("go", src) // escaped code with <span class="hl-…">; ok is false for an unknown language
 ```
 
+Requires Go 1.26 or newer. Releases v0.1.0–v0.1.2 require Go 1.22 and remain available for older Go.
+
 ## Why gohighlightgo
 
 Compared with the established highlighters (details in [Comparison](#comparison)):
