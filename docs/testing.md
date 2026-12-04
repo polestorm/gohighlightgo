@@ -226,6 +226,17 @@ w tabelach pisanych w Go. W 10 wbudowanych definicjach słowo zostało tylko na 
 (ostatni wiersz); wzorce korpusu bez zmian. Testy przechodzą na Go 1.26 i 1.22, `TestCorpus -count=30` na obu bez
 różnicy; `FuzzDefinition` lokalnie 60 s z `-parallel 2` bez błędu.
 
+## Panika przy `extends` ze słowem z innej klasy (2026-12-04)
+
+Kampania na M6 (commit `eb1d318`, 2026-12-03 od 21:21, 3 procesy na fuzzer): `FuzzHTML` 8 h, 75,6 mln wykonań,
+bez błędu; `FuzzDefinition` po 111 s (8,9 mln wykonań) znalazł panikę `highlight: word COALESCE in two classes`
+dla definicji `extends Cql` / `name 0` / `keyword COALESCE`. Przyczyna: sprawdzenie słów w dwóch klasach z poprzedniej
+sekcji obejmowało tylko słowa samej definicji, a `foldWords` dostawał słowa bazy (Cypher, `fold-case`, `coalesce`
+jako `builtin`) razem z nowymi. Poprawka (ADR 0011): słowo definicji pochodnej zastępuje słowo bazy, także z innej
+klasy; dwa słowa bazy zrównane dopiero przez `fold-case` z definicji pochodnej to `*DefinitionError`. Wejście zostaje
+w `highlight/testdata/fuzz/FuzzDefinition/`, przypadki opisuje `TestExtendsWordClass`. Szczegóły kampanii
+w `docs/test-log.md`; licznik fuzzingu liczy się od nowa na commicie z poprawką.
+
 ## Tabela pomiarów
 
 | Data | Commit | Języki | H2–H4 | Binarka `gomdgo-mermaid` bez / z | Czas bez / z | Uwagi |
@@ -249,3 +260,4 @@ różnicy; `FuzzDefinition` lokalnie 60 s z `-parallel 2` bez błędu.
 | 2026-11-25 | etap 8, partia 9 (na `74d8e06`) | 233 | testy przechodzą; 273 przypadków patologicznych; fuzzing lokalny ≤ 90 s z `-parallel 2`: `FuzzDefinition` znalazł ogranicznik niebędący poprawnym UTF-8 (wynik przestawał być poprawnym UTF-8); poprawione, ziarno zachowane | — | — | 47 języków z tabeli (Apache, Caddyfile, Berry, BNF, EBNF, Boo, ChaiScript, Dylan, FreeBASIC, QBasic, Isabelle, JSONata, lighttpd, MiniZinc, MLIR, OpenEdge ABL, Pig Latin, pkg-config, Power Query M, PRQL, Scilab, Sieve, SNOBOL4, TableGen, TypoScript, Whiley, Z80, Kusto, DAX, just, Meson, Ninja, Kconfig, Devicetree, GNU ld, GN, Carbon, Koka, Wren, Squirrel, AngelScript, Pine Script, q, APL, BQN, Logo, ink) i EJS (skaner szablonów); ograniczniki komentarzy i napisów mogą być spoza ASCII (⍝ w APL); chroma nie zna 50 naszych języków; dodane do programu 503 KB |
 | 2026-11-25 | etap 8, partia 10 (na `74d8e06`) | 266 | testy przechodzą; 273 przypadków patologicznych; fuzzing lokalny ≤ 90 s z `-parallel 2` bez błędu | — | — | HLSL (wydzielony z aliasu GLSL), CUDA, OpenCL C, Metal, Graphviz DOT, PlantUML, Mermaid, ASN.1, CUE, Pkl, Nickel, Smithy, Typst, roff, jq, Varnish VCL, HAProxy, Nushell, Elvish, Maxima, newLISP, MoonBit, Cairo, Move, Vyper, Clarity, G-code, Structured Text, OpenQASM, Q#, PureBasic, Xojo, AMPL; chroma nie zna 76 naszych języków; dodane do programu 519 KB |
 | 2026-11-25 | etap 8, partia 11 (na `74d8e06`) | 298 | testy przechodzą; 283 przypadków patologicznych; fuzzing lokalny ≤ 90 s z `-parallel 2` bez błędu | — | — | asemblery 6502, 68000 i AVR, Inno Setup, LilyPond, Maple, MEL, Icon, PL/I, TTCN-3, Oz, Frink, Gambas, BlitzBasic, CFML, CLIPS, Clipper/xBase, Web IDL, Cassandra CQL, ArangoDB AQL, mcfunction, sed, Xorg, Turing, ALGOL, BCPL, CFEngine 3, ISC dhcpd, Igor Pro, UnrealScript, Papyrus, LSL; 10 nowych przypadków patologicznych; chroma nie zna 98 naszych języków; dodane do programu 536 KB |
+| 2026-12-04 | poprawka `extends` (ADR 0011) | 298 | testy przechodzą; `FuzzDefinition` na M6 (`eb1d318`) znalazł panikę po 111 s, poprawione, ziarno zachowane; po poprawce `FuzzDefinition` lokalnie 90 s z `-parallel 2`, 1,7 mln wykonań, bez błędu; `FuzzHTML` na M6 8 h × 3 procesy (24 h rdzenia), 75,6 mln wykonań, bez błędu (przed poprawką) | — | — | słowo definicji pochodnej zastępuje słowo bazy; kampania 24 h rdzenia na każdy fuzzer zlecona na commicie z poprawką (`docs/test-log.md`) |

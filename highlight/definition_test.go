@@ -27,6 +27,7 @@ func TestDefinitionErrors(t *testing.T) {
 		{"name x\nhook nothing", "unknown hook"},
 		{"extends nothing\nname x", "no table language"},
 		{"name x\nextends go", "must come before"},
+		{"fold-case\nextends go\nname x", "must come before"},
 		{"name x\ncalls yes", "takes no values"},
 		{"name x\noperators + -", "one group"},
 		{"name x\nprefix toolongprefix", "longer than 8"},
@@ -93,6 +94,48 @@ calls
 	// Język zarejestrowany działa też w bloku Markdown.
 	if out, _ := HTML("markdown", []byte("```zzl\nwhen\n```\n")); !strings.Contains(string(out), `<span class="hl-kw">when</span>`) {
 		t.Errorf("registered language in a Markdown fence: %s", out)
+	}
+}
+
+// REQ: DEF-003
+// TestExtendsWordClass: słowo definicji zastępuje słowo bazy z innej klasy, także przy fold-case w innej
+// wielkości liter (ADR 0011; błąd znaleziony przez FuzzDefinition na M6 2026-12-03: panika w foldWords).
+func TestExtendsWordClass(t *testing.T) {
+	run := func(def, code string) string {
+		t.Helper()
+		l, err := parseDefinition([]byte(def), lookup)
+		if err != nil {
+			t.Fatalf("%q: %v", def, err)
+		}
+		w := writer{}
+		l.scan(&w, []byte(code))
+		w.close()
+		return string(w.out)
+	}
+	// Cypher (alias cql) ma fold-case i coalesce na liście builtin.
+	if got := run("extends Cql\nname zzcql\nkeyword COALESCE", "coalesce Coalesce count"); got !=
+		`<span class="hl-kw">coalesce</span> <span class="hl-kw">Coalesce</span> <span class="hl-builtin">count</span>` {
+		t.Errorf("override in another case: %s", got)
+	}
+	if got := run("extends cypher\nname zzcy\ntype coalesce", "coalesce"); got != `<span class="hl-type">coalesce</span>` {
+		t.Errorf("override in the same case: %s", got)
+	}
+	if out, _ := HTML("cypher", []byte("coalesce")); string(out) != `<span class="hl-builtin">coalesce</span>` {
+		t.Errorf("extends changed its base: %s", out)
+	}
+	// Baza bez fold-case z Set i set w różnych klasach: fold-case w definicji pochodnej to błąd, chyba że
+	// definicja sama wybierze klasę słowa.
+	if err := Register([]byte("name zzcase\nkeyword Set\ntype set")); err != nil {
+		t.Fatal(err)
+	}
+	_, err := parseDefinition([]byte("extends zzcase\nname zzcase2\nfold-case"), lookup)
+	var de *DefinitionError
+	if !errors.As(err, &de) || de.Line != 3 || !strings.Contains(err.Error(), `base word "set" in two classes`) {
+		t.Errorf("base words folded into two classes: %v", err)
+	}
+	if got := run("extends zzcase\nname zzcase3\nfold-case\nbuiltin SET", "set Set"); got !=
+		`<span class="hl-builtin">set</span> <span class="hl-builtin">Set</span>` {
+		t.Errorf("own word settles the base conflict: %s", got)
 	}
 }
 

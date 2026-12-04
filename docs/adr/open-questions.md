@@ -6,3 +6,7 @@ porównuje język bez rozróżniania wielkości liter. Pytanie 3 (motywy) rozstr
 ciemny i `auto`.
 
 6. **Wyjście inne niż HTML**: czy `gopdfgo` potrzebuje listy tokenów zamiast HTML?
+
+9. **Stały kod w `DefinitionError`** (2026-12-04, z ADR 0011): reguła rodziny wymaga komunikatów po angielsku
+   ze stałym kodem; `DefinitionError` ma dziś tylko `Line` i `Msg`. Dodać pole `Code` (np. `unknown-directive`,
+   `word-in-two-classes`) w następnym wydaniu?

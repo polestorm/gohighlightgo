@@ -2,6 +2,7 @@ package highlight
 
 import (
 	"embed"
+	"maps"
 	"path"
 	"slices"
 	"strconv"
@@ -73,10 +74,13 @@ func parseDefinition(src []byte, lookup func(string) *language) (*language, erro
 	seen := map[string]bool{}
 	// entries: słowa w kolejności pliku; sprawdzane na końcu, bo fold-case może stać po nich.
 	type wordEntry struct {
-		word, class string
-		line        int
+		word, list string
+		class      class
+		line       int
 	}
 	var entries []wordEntry
+	// firstDirective: indeks pierwszego wiersza z dyrektywą (extends musi nim być); foldLine: wiersz fold-case.
+	firstDirective, foldLine := -1, 0
 	for n, raw := range strings.Split(string(src), "\n") {
 		fail := func(format string, a ...any) (*language, error) {
 			return nil, &DefinitionError{Line: n + 1, Msg: sprintf(format, a...)}
@@ -84,6 +88,9 @@ func parseDefinition(src []byte, lookup func(string) *language) (*language, erro
 		line := strings.TrimSpace(raw)
 		if line == "" || line[0] == '#' {
 			continue
+		}
+		if firstDirective < 0 {
+			firstDirective = n
 		}
 		fields := strings.Fields(line)
 		key := fields[0]
@@ -119,7 +126,7 @@ func parseDefinition(src []byte, lookup func(string) *language) (*language, erro
 		seen[key] = true
 		switch key {
 		case "extends":
-			if len(names) > 0 || len(t.words) > 0 || len(values) != 1 || len(opts) > 0 {
+			if n != firstDirective || len(values) != 1 || len(opts) > 0 {
 				return fail("extends takes one name and must come before everything else")
 			}
 			base := lookup(strings.ToLower(values[0]))
@@ -146,8 +153,7 @@ func parseDefinition(src []byte, lookup func(string) *language) (*language, erro
 				if len(v) > 32 {
 					return fail("%s %q is longer than 32 bytes", key, v)
 				}
-				t.words[v] = c
-				entries = append(entries, wordEntry{v, key, n + 1})
+				entries = append(entries, wordEntry{v, key, c, n + 1})
 			}
 		case "fold-case", "calls", "macros", "decorators", "templates", "keys", "regex", "upper-type", "call-after-paren":
 			if len(values) > 0 || len(opts) > 0 {
@@ -155,7 +161,7 @@ func parseDefinition(src []byte, lookup func(string) *language) (*language, erro
 			}
 			switch key {
 			case "fold-case":
-				t.foldCase = true
+				t.foldCase, foldLine = true, n+1
 			case "calls":
 				t.calls = true
 			case "macros":
@@ -363,21 +369,41 @@ func parseDefinition(src []byte, lookup func(string) *language) (*language, erro
 	}
 	// Słowo w dwóch klasach (po zrównaniu wielkości liter przy fold-case) jest błędem: przy fold-case wynik
 	// zależałby od kolejności mapy, a bez niego od kolejności wierszy, której czytelnik definicji nie widzi.
+	key := func(w string) string {
+		if t.foldCase {
+			return strings.ToLower(w)
+		}
+		return w
+	}
 	first := map[string]wordEntry{}
 	for _, e := range entries {
-		k := e.word
-		if t.foldCase {
-			k = strings.ToLower(k)
-		}
+		k := key(e.word)
 		if p, ok := first[k]; ok && p.class != e.class {
-			return nil, &DefinitionError{Line: e.line, Msg: sprintf("word %q is both %s and %s (line %d)", e.word, p.class, e.class, p.line)}
+			return nil, &DefinitionError{Line: e.line, Msg: sprintf("word %q is both %s and %s (line %d)", e.word, p.list, e.list, p.line)}
 		} else if !ok {
 			first[k] = e
 		}
 	}
-	if t.foldCase {
-		t.words = foldWords(t.words)
+	// Słowa bazy z extends: własne słowa definicji zastępują słowo bazy o tym samym kluczu (przy fold-case
+	// bez względu na wielkość liter), niezależnie od klasy (ADR 0011). Dwa słowa samej bazy, które dopiero
+	// fold-case z tej definicji zrównuje w różnych klasach, są błędem; przechodzimy je w porządku
+	// posortowanym, żeby komunikat był powtarzalny.
+	merged := make(map[string]class, len(t.words)+len(first))
+	from := map[string]string{}
+	for _, w := range slices.Sorted(maps.Keys(t.words)) {
+		k := key(w)
+		if _, own := first[k]; own {
+			continue
+		}
+		if c, ok := merged[k]; ok && c != t.words[w] {
+			return nil, &DefinitionError{Line: foldLine, Msg: sprintf("fold-case puts the base word %q in two classes (%q is the other spelling); list it in this definition to choose one", w, from[k])}
+		}
+		merged[k], from[k] = t.words[w], w
 	}
+	for k, e := range first {
+		merged[k] = e.class
+	}
+	t.words = merged
 	t.finish()
 	return &language{names: names, scan: t.scan, table: t}, nil // Register: bez leniwego parsowania
 }

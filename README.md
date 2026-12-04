@@ -96,6 +96,7 @@ To repeat the comparison, see [docs/comparison.md](docs/comparison.md).
 
 - This README, [`docs/usage.md`](docs/usage.md), [`docs/languages.md`](docs/languages.md), [`docs/comparison.md`](docs/comparison.md) and the package documentation (`go doc github.com/polestorm/gohighlightgo/highlight`).
 - [`docs/definitions.md`](docs/definitions.md): the format of language definitions.
+- [`docs/CHANGELOG.md`](docs/CHANGELOG.md) and [`docs/test-log.md`](docs/test-log.md) (releases, fuzzing campaigns).
 - In Polish: [`docs/provenance.md`](docs/provenance.md) (sources and clean-room rules),
   [`docs/testing.md`](docs/testing.md) (tests, measurements, comparison), [`requirements/`](requirements/)
   (numbered requirements, one file per language), [`docs/adr/`](docs/adr/) (decisions),

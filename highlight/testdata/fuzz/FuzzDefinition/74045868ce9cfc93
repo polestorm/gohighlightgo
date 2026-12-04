@@ -1,0 +1,3 @@
+go test fuzz v1
+[]byte("extends Cql\nname 0\nkeyword COALESCE")
+[]byte("0")
