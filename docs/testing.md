@@ -205,6 +205,24 @@ Różnice wobec wcześniejszych liczb z README i tego dokumentu:
   łatki z `docs/adapters/`; teraz czas samego kolorowania bloków przez API, co pozwala zmierzyć też chromę;
 - czasy w granicach rozrzutu (0,16 → 0,17 ms, 10,0 → 11 ms, 690 → 687 ms).
 
+Przebieg 2026-12-13 dla v0.2.0 (kod biblioteki z `bee7b83`), ten sam sprzęt, zasilanie sieciowe i te same wersje
+konkurencji; wyniki w `results/rivalbench-2026-12-13.*` i `results/rivalprobe-2026-12-13.json`, źródło tabeli w README:
+
+| Wielkość | gohighlightgo | chroma | highlight | przewaga nad chroma | nad highlight |
+|---|--:|--:|--:|--:|--:|
+| dodane do programu | 553 kB | 4 774 kB | 4 964 kB | 88,4% | 88,9% |
+| czas, 21 plików (14,5 kB) | 0,17 ms | 13 ms | — | 98,7% | — |
+| czas, 1 MB Go | 11 ms | 698 ms | — | 98,4% | — |
+| czas, 1,3 MB kodu | 15 ms | 1 138 ms | 2 247 ms | 98,7% | 99,3% |
+| pamięć przydzielona, 21 plików | 0,14 MB | 16,86 MB | — | 99,2% | — |
+| pamięć przydzielona, 1 MB Go | 4,20 MB | 818,74 MB | — | 99,5% | — |
+| pamięć szczytowa dodana, 1 MB Go | 7 MB | 53 MB | 10 MB | 87,1% | 33,1% |
+| wynik dla 21 plików | 65,9 kB | 117,4 kB | — | 43,9% | — |
+
+`rivalprobe` (13 min 57 s): u nas 0 zawieszeń, 0 spowolnień i 0 zmian tekstu; u konkurencji tyle samo zawieszeń co
+2026-11-25 (chroma 101 i awaria YANG, highlight 8), a przypadków „liniowo, ale ponad 1 s” 134 zamiast 119 (chroma)
+i 2 zamiast 1 (highlight), bo ten próg zależy od obciążenia maszyny.
+
 Ręczne sprawdzenie poleceń z `inputs/README.md` (2026-11-26): chroma YANG na `block-comment-small.txt` kończy
 się `panic: unknown state comment`; chroma JSONata na 37-bajtowym `non-ascii.txt` po ponad minucie nadal działa i zajmuje
 3,6 GB (zatrzymany ręcznie); chroma make: 35 ms dla 4 kB i 2 725 ms dla 64 kB (z uruchomieniem procesu), nasz

@@ -11,6 +11,7 @@ wall-clock only.
 | v0.1.0 | 2026-11-25 | `bc1f263` | local runs of up to a few minutes only ([ADR 0007](adr/0007-first-release.md)) |
 | v0.1.1 | 2026-11-26 | `b3e7860` | as v0.1.0; no library change |
 | v0.1.2 | 2026-11-26 | `e4940c8` | as v0.1.0; no library change |
+| v0.2.0 | 2026-12-13 | tag `v0.2.0` | 24 h core each for `FuzzHTML` and `FuzzDefinition` on `2f5d777`, no failure; same library code |
 
 Earlier fuzzing (local runs per stage, and the 24 h campaign queued on the Synology NAS on 2026-11-26) is recorded
 in Polish in [testing.md](testing.md); this log starts with the first campaign on a build station.

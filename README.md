@@ -17,7 +17,7 @@ Requires Go 1.26 or newer. Releases v0.1.0–v0.1.2 require Go 1.22 and remain a
 Compared with the established highlighters (details in [Comparison](#comparison)):
 
 - **Fast**: about 100 MB/s, the fastest of the highlighters compared.
-- **Small**: 5,397 lines of Go and 3,753 lines of language definitions, 536 kB added to a program, no
+- **Small**: 5,450 lines of Go and 3,753 lines of language definitions, 553 kB added to a program, no
   dependencies, nothing loaded at run time.
 - **Extensible without a release**: a language made of words, comments, strings and numbers is a short text
   file ([docs/definitions.md](docs/definitions.md)).
@@ -42,18 +42,18 @@ conversion `T(x)` looks like a call). It is new.
 
 ## Comparison
 
-| | gohighlightgo 0.1.2 | [chroma](https://github.com/alecthomas/chroma) 2.27.0 | [highlight](http://www.andre-simon.de/) 4.21[^hl] |
+| | gohighlightgo 0.2.0 | [chroma](https://github.com/alecthomas/chroma) 2.27.0 | [highlight](http://www.andre-simon.de/) 4.21[^hl] |
 |---|:---:|:---:|:---:|
 | Languages | 298 | 297 | 263 |
 | Adding a new language | a `.hl` text file | an XML file | a Lua file |
 | Dependencies[^deps] | 0 | 1 | a Lua interpreter |
-| Size added to a program[^size] | 536 kB 🥇 | 4 774 kB | 4 964 kB |
+| Size added to a program[^size] | 553 kB 🥇 | 4 774 kB | 4 964 kB |
 | Time, 21 files (14.5 kB)[^bench] | 0.17 ms 🥇 | 13 ms | *not measured* |
-| Time, 1 MB of Go | 11 ms 🥇 | 687 ms | *not measured* |
-| Time, 1.3 MB of code[^doc] | 15 ms 🥇 | 1 138 ms | 2 256 ms |
+| Time, 1 MB of Go | 11 ms 🥇 | 698 ms | *not measured* |
+| Time, 1.3 MB of code[^doc] | 15 ms 🥇 | 1 138 ms | 2 247 ms |
 | Memory allocated, 21 files[^mem] | 0.14 MB 🥇 | 16.9 MB | *not measured* |
-| Memory allocated, 1 MB of Go[^mem] | 4.2 MB 🥇 | 820 MB | *not measured* |
-| Peak memory added, 1 MB of Go[^mem] | 7 MB 🥇 | 54 MB | 10 MB |
+| Memory allocated, 1 MB of Go[^mem] | 4.2 MB 🥇 | 819 MB | *not measured* |
+| Peak memory added, 1 MB of Go[^mem] | 7 MB 🥇 | 53 MB | 10 MB |
 | Output for the 21 files | 65.9 kB 🥇 | 117.4 kB | *not measured* |
 | XSS-safe output[^safe] | yes | yes | yes |
 | Elements span line breaks | never 🥇 | yes (whitespace) | *not checked* |
@@ -75,7 +75,7 @@ To repeat the comparison, see [docs/comparison.md](docs/comparison.md).
 [^deps]: Modules compiled into a program. chroma requires two more modules for its tests.
 [^size]: A small program that turns standard input into HTML, built with and without highlighting; language
     definitions and themes are counted for all three. [More](docs/comparison.md#size-added-to-a-program)
-[^bench]: `go run ./cmd/rivalbench`, median of five runs, 2026-11-26, Apple M4. 🥇 marks the best value in a
+[^bench]: `go run ./cmd/rivalbench`, median of five runs, 2026-12-13, Apple M4. 🥇 marks the best value in a
     row. [More](docs/comparison.md#time-and-memory-on-the-corpus)
 [^doc]: The 21 files as code blocks, repeated to 1.3 MB: for chroma and gohighlightgo the time to highlight every
     block; for highlight the QLMarkdown command with highlighting minus without.

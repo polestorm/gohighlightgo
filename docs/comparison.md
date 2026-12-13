@@ -43,7 +43,7 @@ specifications, not from the code or the language definitions of other highlight
 How much bigger a program gets when it can highlight code. The programs in `tools/compare/probes` read code from
 standard input and write HTML: `ours` with gohighlightgo, `chroma` with chroma, and `none` copies the input
 unchanged. Each is built with `-trimpath -ldflags="-s -w"`, and the row gives the difference to `none`.
-Everything gohighlightgo needs, all 298 languages included, is inside its 536 kB. highlight is not a Go library;
+Everything gohighlightgo needs, all 298 languages included, is inside its 553 kB. highlight is not a Go library;
 its row is the part of the library QLMarkdown loads for this processor (3,416 kB, with a Lua interpreter), plus
 the language definition and theme files it reads from disk at run time (1,548 kB, the sum of the file sizes).
 The first two have their definitions and themes inside the program, so the three numbers cover the same things.
@@ -73,7 +73,8 @@ document with that code, with and without highlighting.
 
 ### Hostile input
 
-`go run ./cmd/rivalprobe` in `tools/compare`, 2026-11-25 at commit `bc1f263`, chroma 2.27.0 and highlight 4.21,
+`go run ./cmd/rivalprobe` in `tools/compare`, 2026-12-13 at commit `bee7b83`
+(the library code of v0.2.0), chroma 2.27.0 and highlight 4.21,
 Apple M4, four processes at a time. The inputs are the 22 files of `tools/compare/inputs/hostile`: eleven patterns
 (unclosed `"`, `'`, `` ` ``, `/*`, `(*`, `<!--`, `<`, `${`, `#`, `\`, `[[`, each followed by `a `), repeated to
 about 4 kB and 64 kB, given to every language each library knows: 298 for gohighlightgo, 200 for chroma, 134 for
@@ -82,15 +83,15 @@ highlight. Every call of chroma and highlight runs in its own process, which is 
 document with one code block, so its times include starting the program; that makes a slow-down harder to detect,
 not easier. Besides hangs, the probe records two kinds of slow-down, which the README leaves out: input ×16
 costing time ×96 or more (gohighlightgo 0, chroma 11 cases in 7 languages, highlight 15 in 6), and linear time but
-over 1 s for 64 kB (gohighlightgo 0, chroma 119 in 38 languages, highlight 1). Each finding is listed in
-[`tools/compare/results/rivalprobe-2026-11-25.json`](../tools/compare/results/rivalprobe-2026-11-25.json). The
+over 1 s for 64 kB (gohighlightgo 0, chroma 134 in 44 languages, highlight 2; the number depends on how busy the machine is). Each finding is listed in
+[`tools/compare/results/rivalprobe-2026-12-13.json`](../tools/compare/results/rivalprobe-2026-12-13.json). The
 inputs are written to be hostile: ordinary code is highlighted by all three without trouble, and the difference
 matters for untrusted input such as previews and pasted code.
 
 ### Round-trip fidelity
 
 The output with its tags removed and its escapes undone must equal the input, byte for byte. Inputs: the library's
-test corpus (one or more files in each of the 298 languages, at commit `bc1f263`) and the seven files of
+test corpus (one or more files in each of the 298 languages, at commit `bee7b83`) and the seven files of
 `tools/compare/inputs/text` (CRLF, a lone CR, tabs, no final newline, invalid UTF-8, NUL, non-ASCII text) in each
 language; for invalid UTF-8 and NUL a U+FFFD in their place counts as kept, for both libraries. chroma runs
 without its default conversion of line ends to LF (`EnsureLF: false`), so the check is about its lexers, not that

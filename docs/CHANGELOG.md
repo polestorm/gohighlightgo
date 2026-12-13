@@ -1,9 +1,13 @@
 # Changelog
 
-All notable changes to `gohighlightgo`. Versions follow [Semantic Versioning](https://semver.org/); tags from the
-next release on are signed.
+All notable changes to `gohighlightgo`. Versions follow [Semantic Versioning](https://semver.org/); tags from
+v0.2.0 on are signed.
 
-## Unreleased
+## v0.2.0 — 2026-12-13
+
+The first release with library changes after the 24 h fuzzing condition of ADR 0007: 24 core-hours each for
+`FuzzHTML` and `FuzzDefinition` without a failure ([test-log.md](test-log.md)). A program grows by 553 kB instead of
+536 kB; the speed is the same.
 
 ### Fixed
 
